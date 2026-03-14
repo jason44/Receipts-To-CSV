@@ -1,0 +1,5 @@
+__pycache__
+receipts/*
+receipts_processed/*
+*.json
+*.csv
