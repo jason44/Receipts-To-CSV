@@ -14,8 +14,6 @@ Receipts-To-CSV automates the extraction of receipt data by:
 3. Saving results to JSON (`receipts_data.json`) and CSV (`receipts_data.csv`)
 4. Moving processed images to a `receipts_processed` folder
 
-The tool also filters out unwanted transactions (interest charges, payments, bank/credit card charges, gas stations) which may appear when taking screenshots of bank transaction history.
-
 ## Utility Scripts
 
 | Script | Description |
@@ -47,6 +45,9 @@ Or create a `.env` file with these variables.
 ### 3. Add Receipt/Invoice/Statements Images
 
 Place your receipt images (`.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`) in the `receipts/` folder.
+
+#### (Optional)
+`filter.txt` stores a list of words that when encountered in the vendor name will cause the script to not add it. Update it to your needs
 
 ### 4. Run the Processor
 

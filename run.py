@@ -2,9 +2,34 @@ import os
 import json
 import csv
 import shutil
+import re
 from pathlib import Path
 from utils import client, encode_image_to_base64, normalize_amount, parse_json_from_response, RECEIPTS_DIR, PROCESSED_DIR, IMAGE_EXTENSIONS, R2CSV_MODEL
 from json_to_csv_util import json_to_csv
+
+def load_filters(filter_file="filter.txt"):
+    filters = []
+    filter_path = Path(filter_file)
+    if filter_path.exists():
+        with open(filter_path, "r") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#"):
+                    filters.append(line)
+    return filters
+
+def should_filter_vendor(vendor, filters):
+    vendor_lower = vendor.strip().lower()
+    for pattern in filters:
+        try:
+            regex = re.compile(r'\b' + re.escape(pattern.lower()) + r'\b')
+            if regex.search(vendor_lower):
+                return True
+        except re.error:
+            continue
+    return False
+
+FILTER_PATTERNS = load_filters()
 
 image_files = [f for f in RECEIPTS_DIR.iterdir() if f.suffix.lower() in IMAGE_EXTENSIONS]
 
@@ -110,9 +135,9 @@ for idx, image_file in enumerate(sorted(image_files), 1):
                 if data.get('amount_paid'):
                     data['amount_paid'] = str(normalize_amount(data['amount_paid']))
 
-                # Filter out any unwanted payments 
-                vendor = data.get('vendor', 'N/A').strip().lower()
-                if 'interest' in vendor or 'payment' in vendor or 'apple' in vendor or 'bank' in vendor or 'chevron' in vendor or 'exxon' in vendor or 'mobil' in vendor.split(' '):
+                # Filter out any unwanted payments
+                vendor = data.get('vendor', 'N/A').strip()
+                if FILTER_PATTERNS and should_filter_vendor(vendor, FILTER_PATTERNS):
                     print(f" [DISCARD] {data.get('vendor', 'N/A')} - ${data.get('amount_paid', 'N/A')} on {data.get('transaction_date', 'N/A')} ({data.get('category', 'N/A')})")
                     continue
 
